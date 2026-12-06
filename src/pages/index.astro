@@ -1,0 +1,391 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import Layout from '../layouts/Layout.astro';
+import cover from '../assets/photos/cover.jpg';
+import schoolTurn from '../assets/photos/school-turn.jpg';
+import schoolClose from '../assets/photos/school-close.jpg';
+import schoolAbove from '../assets/photos/school-above.jpg';
+import schoolRock from '../assets/photos/school-rock.jpg';
+import schoolSwimmer from '../assets/photos/school-swimmer.jpg';
+import authorFormal from '../assets/author/edward-lee.jpg';
+import authorRedwoods from '../assets/author/edward-lee-redwoods.jpg';
+import authorPortrait from '../assets/author/edward-lee-portrait.jpg';
+
+const description =
+	'Deterministic Concurrency, by Edward Ashford Lee, forthcoming from ACM Press in 2027. Deterministic models for concurrent and distributed systems.';
+
+const socialImage = await getImage({ src: cover, width: 1200, format: 'jpg', quality: 78 });
+const imageUrl = Astro.site ? new URL(socialImage.src, Astro.site).href : socialImage.src;
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+const url = (path: string) => `${base}${path}`;
+
+function pdfSize(file: string) {
+	const bytes = statSync(join(process.cwd(), 'Chapters', file)).size;
+	const mb = bytes / (1024 * 1024);
+	return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+}
+
+const samples = [
+	{
+		kicker: 'Front matter',
+		title: 'Preface and contents',
+		summary:
+			'The argument of the book, acknowledgements, the table of contents, acronyms, and notation.',
+		file: 'DeterministicConcurrency_FrontMatter.pdf',
+		href: 'chapters/front-matter.pdf',
+	},
+	{
+		kicker: 'Chapter 2',
+		title: 'Concurrency',
+		summary:
+			'Concurrent, parallel, and distributed systems, and the CAL theorem relating consistency, availability, and latency.',
+		file: 'DeterministicConcurrency_Ch2_Concurrency.pdf',
+		href: 'chapters/chapter-2-concurrency.pdf',
+	},
+	{
+		kicker: 'Chapter 7',
+		title: 'Discrete-Event Systems',
+		summary:
+			'Discrete-event signals and components, and the metric-space and generalized ultrametric semantics that define them.',
+		file: 'DeterministicConcurrency_Ch7_DE.pdf',
+		href: 'chapters/chapter-7-discrete-event.pdf',
+	},
+	{
+		kicker: 'Chapter 8',
+		title: 'Reactors',
+		summary:
+			'The reactor model giving rise to concurrent and distributed programs that are deterministic under stated assumptions.',
+		file: 'DeterministicConcurrency_Ch8_Reactors.pdf',
+		href: 'chapters/chapter-8-reactors.pdf',
+	},
+].map((sample) => ({ ...sample, size: pdfSize(sample.file) }));
+
+const outline = [
+	{
+		label: 'Front matter',
+		href: 'chapters/front-matter.pdf',
+		items: [
+			{ title: 'Preface' },
+			{ title: 'Acknowledgements' },
+			{ title: 'Acronyms' },
+			{ title: 'Notation' },
+		],
+	},
+	{
+		label: 'Part I · Background',
+		items: [
+			{ n: '1', title: 'Determinism' },
+			{ n: '2', title: 'Concurrency', href: 'chapters/chapter-2-concurrency.pdf' },
+			{ n: '3', title: 'Nondeterministic Concurrency' },
+		],
+	},
+	{
+		label: 'Part II · Untimed Models',
+		items: [
+			{ n: '4', title: 'Process Networks' },
+			{ n: '5', title: 'Dataflow' },
+		],
+	},
+	{
+		label: 'Part III · Timed Models',
+		items: [
+			{ n: '6', title: 'Synchronous Reactive Models' },
+			{ n: '7', title: 'Discrete-Event Systems', href: 'chapters/chapter-7-discrete-event.pdf' },
+			{ n: '8', title: 'Reactors', href: 'chapters/chapter-8-reactors.pdf' },
+			{ n: '9', title: 'Epilogue' },
+		],
+	},
+	{
+		label: 'Part IV · Appendices',
+		items: [
+			{ n: 'A', title: 'Partially Ordered Sets' },
+			{ n: 'B', title: 'Metric Spaces' },
+		],
+	},
+	{
+		label: 'Back matter',
+		items: [{ title: 'Bibliography' }, { title: 'Index' }],
+	},
+];
+
+const photos = [
+	{
+		src: schoolTurn,
+		alt: 'A large school of silver fish turning through deep green water above a sunlit sandy bottom.',
+		caption: 'The school on the cover',
+		class: 'span-4',
+		position: '',
+	},
+	{
+		src: schoolClose,
+		alt: 'Close view of a school of striped fish, each heading a slightly different direction.',
+		caption: 'Inside the school',
+		class: 'span-2',
+		position: 'pos-face',
+	},
+	{
+		src: schoolSwimmer,
+		alt: 'A school of fish surrounding a swimmer near the surface, over a rocky seabed.',
+		caption: 'The author among the fish',
+		class: 'span-6',
+		position: 'pos-upper',
+	},
+];
+
+const bookJson = {
+	'@context': 'https://schema.org',
+	'@type': 'Book',
+	name: 'Deterministic Concurrency',
+	author: {
+		'@type': 'Person',
+		name: 'Edward Ashford Lee',
+		url: 'https://ptolemy.org/~eal/biog',
+	},
+	publisher: {
+		'@type': 'Organization',
+		name: 'ACM Press',
+	},
+	inLanguage: 'en',
+	description,
+	image: imageUrl,
+	url: pageUrl,
+};
+---
+
+<Layout
+	title="Deterministic Concurrency · Edward Ashford Lee"
+	description={description}
+	image={imageUrl}
+	imageAlt="Cover of Deterministic Concurrency, showing a school of fish in green water."
+>
+	<section class="hero">
+		<div class="cover-wrap">
+			<Image
+				src={cover}
+				alt="Cover of Deterministic Concurrency: a school of fish in green water above a sandy seabed."
+				widths={[420, 680, 1000, 1400]}
+				sizes="(min-width: 800px) 340px, 72vw"
+				loading="eager"
+				fetchpriority="high"
+				class="cover"
+			/>
+		</div>
+		<div>
+			<p class="eyebrow">Forthcoming · ACM Press · 2027</p>
+			<h1>Deterministic Concurrency</h1>
+			<p class="byline">Edward Ashford Lee</p>
+			<p class="lead">
+				A mathematical account of concurrent and distributed systems built on deterministic models — process
+				networks, dataflow, synchronous-reactive models, discrete-event systems, and reactors — and of the assumptions and faults those
+				models make visible.
+			</p>
+			<div class="hero-actions">
+				<a class="button" href="#chapters">Sample chapters</a>
+				<a class="button secondary" href="#author">About the author</a>
+			</div>
+		</div>
+	</section>
+
+	<section id="the-book" class="section">
+		<h2>The book</h2>
+		<div class="book-grid">
+			<div class="prose">
+				<p>
+					<em>Deterministic Concurrency</em> treats determinism as a property of a model, not of an underlying physical reality. The model defines what constitutes an input and what constitutes behavior. 
+					A model is deterministic if, given these definitions, a given input results in exactly one behavior.
+					Any physical system can have several models, and every model omits detail, so a deterministic
+					model is a specification of desired behavior.
+					Any physical realization of the model yields the desired behavior only under certain assumptions about the realization. If the assumptions are explicit, then violations of the assumptions become
+					detectable and can be handled as faults.
+				</p>
+				<p>
+					This book develops the idea in three movements.
+					It begins with the meaning of determinism, and with
+					consistency in concurrent, parallel, and distributed systems.
+					It develops a form of consistency based on
+					logical time that can be quantified and bounded and
+					shows a fundamental tradeoff between consistency and availability,
+					where increasing communication latency requires relaxing either consistency or availability or both.
+					It then studies untimed models, process networks and
+					dataflow, and timed models, synchronous-reactive systems and discrete-event systems. The mathematics
+					does not depend on a programming language until the chapter on reactors. There the reactor model
+					gathers strengths of the earlier models, and the open-source
+					<a href="https://lf-lang.org" target="_blank" rel="noopener noreferrer">Lingua Franca</a>
+					language is used to build concurrent and distributed programs that are deterministic under explicit
+					assumptions and that can detect when those assumptions fail.
+				</p>
+				<p>
+					The aim is systems that can be tested and trusted because correct behavior has been defined, and incorrect behavior can be detected and handled. The mathematical treatment depends on fixed-point theorems over partially ordered sets and metric spaces, which are fully explained in the appendices.
+				</p>
+			</div>
+			<blockquote class="pull">
+				<p>It is the models, not the physical systems, that are deterministic.</p>
+				<footer>Preface</footer>
+			</blockquote>
+		</div>
+	</section>
+
+	<section id="chapters" class="section">
+		<h2>Sample chapters</h2>
+		<p class="section-intro">
+			Four excerpts from the book are available as PDFs. The outline below is the contents of
+			the book.
+		</p>
+		<div class="samples">
+			{samples.map((sample) => (
+				<a class="sample" href={url(sample.href)} target="_blank" rel="noopener noreferrer">
+					<span class="sample-kicker">{sample.kicker}</span>
+					<h3>{sample.title}</h3>
+					<p>{sample.summary}</p>
+					<span class="sample-meta">
+						<span>PDF · {sample.size}</span>
+						<span aria-hidden="true">→</span>
+					</span>
+				</a>
+			))}
+		</div>
+
+		<div class="contents">
+			{outline.map((part) => (
+				<div>
+					<h3>
+						{part.href ? (
+							<a href={url(part.href)} target="_blank" rel="noopener noreferrer">
+								{part.label}
+								<span class="pdf-tag">PDF</span>
+							</a>
+						) : (
+							part.label
+						)}
+					</h3>
+					<ol>
+						{part.items.map((item) => (
+							<li class:list={[{ plain: !item.n }]}>
+								{item.n && <span class="ch-num">{item.n}</span>}
+								{item.href ? (
+									<a href={url(item.href)} target="_blank" rel="noopener noreferrer">
+										{item.title}
+										<span class="pdf-tag">PDF</span>
+									</a>
+								) : (
+									<span>{item.title}</span>
+								)}
+							</li>
+						))}
+					</ol>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<section id="cover" class="section">
+		<h2>About the cover</h2>
+		<div class="prose">
+			<p>
+				A school of fish is the cover’s metaphor for concurrency. The fish rarely collide, they agree well enough
+				about a predator, and they negotiate a direction of travel, even though no two of them hold exactly the
+				same heading. The school keeps its shape even when some fish are lost. That is the kind of coordination the book
+				is about: coherent behavior of a whole, with parts that never perfectly agree.
+				The preface sketches a deterministic model of the school. Any fish may react to external stimulus and decide to turn, and, after a short delay,
+				its neighbors turn as well. Such a model can be chaotic and difficult to simulate, and yet
+				still be deterministic.
+			</p>
+		</div>
+		<div class="gallery">
+			{photos.map((photo) => (
+				<figure class={photo.class}>
+					<Image
+						src={photo.src}
+						alt={photo.alt}
+						widths={[640, 1100, 1800]}
+						sizes={photo.class === 'span-6' ? '(min-width: 800px) 1080px, 100vw' : '(min-width: 800px) 60vw, 100vw'}
+						loading="lazy"
+						class={photo.position || undefined}
+					/>
+					<figcaption>{photo.caption}</figcaption>
+				</figure>
+			))}
+		</div>
+	</section>
+
+	<section id="author" class="section">
+		<h2>About the author</h2>
+		<div class="author-layout">
+			<figure class="author-main">
+				<Image
+					src={authorFormal}
+					alt="Edward Ashford Lee."
+					widths={[320, 640, 1000]}
+					sizes="(min-width: 800px) 280px, 70vw"
+				/>
+			</figure>
+			<div class="author-copy">
+				<p>
+					Edward Ashford Lee is Professor of the Graduate School and Distinguished Professor Emeritus in
+					<a href="https://eecs.berkeley.edu" target="_blank" rel="noopener noreferrer">Electrical Engineering and Computer Sciences</a>
+					at the University of California, Berkeley, where he has been on the faculty since 1986. He is a
+					co-founder of Xronos Inc. and of BDTI, Inc. He is the author of eight books, some in several editions
+					and translations, including two for a general audience, and of hundreds of papers and technical
+					reports. He has given hundreds of invited talks and has graduated 40 PhD students.
+				</p>
+				<p>
+					His research studies cyber-physical systems, which integrate physical dynamics with software and
+					networks. His focus is the use of deterministic models as part of the engineering toolkit for such
+					systems. He directs
+					<a href="https://icyphy.org" target="_blank" rel="noopener noreferrer">iCyPhy</a>,
+					the Berkeley Industrial Cyber-Physical Systems Research Center. From 2005 to 2008 he served as chair
+					of the EE Division and then chair of the EECS Department at Berkeley. He has led the development of
+					several influential open-source software packages, notably
+					<a href="https://ptolemy.org" target="_blank" rel="noopener noreferrer">Ptolemy</a>
+					and
+					<a href="https://lf-lang.org" target="_blank" rel="noopener noreferrer">Lingua Franca</a>.
+				</p>
+				<p>
+					Lee received a B.S. from Yale University in 1979, with a double major in Computer Science and
+					Engineering and Applied Science, an S.M. from MIT in 1981, and a Ph.D. from UC Berkeley in 1986. From
+					1979 to 1982 he was a member of technical staff at Bell Labs in Holmdel, New Jersey.
+				</p>
+				<p>
+					His honors include fellowship in the IEEE, the NSF Presidential Young Investigator award, the Berkeley
+					Citation, an honorary doctorate from the Technical University of Vienna, and technical achievement
+					awards from the IEEE technical committees on real-time systems and on cyber-physical systems, from
+					the European Design and Automation Association, and from ACM SIGBED.
+				</p>
+				<p class="author-links">
+					<a href="https://ptolemy.org/~eal/biog" target="_blank" rel="noopener noreferrer">Full biography</a>
+				</p>
+			</div>
+		</div>
+		<div class="author-more">
+			<figure>
+				<Image
+					src={authorRedwoods}
+					alt="Edward Ashford Lee outdoors, with redwood trees behind him."
+					widths={[640, 1200, 1800]}
+					sizes="(min-width: 800px) 62vw, 100vw"
+					loading="lazy"
+				/>
+			</figure>
+			<figure>
+				<Image
+					src={authorPortrait}
+					alt="Portrait of Edward Ashford Lee in a flat cap, with equations in the background."
+					widths={[480, 900, 1400]}
+					sizes="(min-width: 800px) 34vw, 100vw"
+					loading="lazy"
+				/>
+			</figure>
+			<p class="credit">
+				Photographs by <a href="http://www.rusi-ko.com/" target="_blank" rel="noopener noreferrer">Rusi Mchedlishvili</a>.
+				Further photographs are on the biography page.
+			</p>
+		</div>
+	</section>
+
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(bookJson)} />
+</Layout>
